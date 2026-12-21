@@ -181,6 +181,8 @@ FBHealBoxDefaults = {
     ShowPets = 1,        -- Begleiter als eigene Plaketten anzeigen
     ClassColors = 1,     -- Namen in Klassenfarbe
     RangeFade = 1,       -- Plakette ausgrauen, wenn ausser Reichweite
+    Opacity = 100,       -- frame opacity in percent (20..100)
+    ColorStrength = 100, -- bar colour strength in percent (30..100)
     -- WatchBuff: Zaubername der Buff-Wache, ohne Vorgabe (nil = aus)
     SpellChoiceR = {},   -- Rechtsklick-Belegung
     RightClick = 0,      -- Rechtsklick-Zweitzauber (explizit einschalten)
@@ -279,6 +281,8 @@ FBLocale["enUS"] = {
     BAR_BG        = "Bar background: |cFFFFFFFF%s %%",
     BAR_BG_OFF    = "clear",
     BAR_BG_FULL   = "solid",
+    OPACITY = "Frame opacity: |cFFFFFFFF%s %%",
+    COLOR_STRENGTH = "Color strength: |cFFFFFFFF%s %%",
     COOLDOWNS     = "Cooldowns on buttons",
     COOLDOWNS_TIP = "Shows the cooldown sweep on every button (Nature's Swiftness, Inner Focus, Lay on Hands, shield cooldown). The global cooldown runs as a sweep too, so after every cast you see the short wait run out instead of the icons going dark and bright again. Set FBCD_SHOW_MIN to 2 in the code to leave the global cooldown out.",
     AGGRO         = "Mark who is attacked",
@@ -438,6 +442,8 @@ FBLocale["deDE"] = {
     BAR_BG        = "Balkenhintergrund: |cFFFFFFFF%s %%",
     BAR_BG_OFF    = "klar",
     BAR_BG_FULL   = "deckend",
+    OPACITY = "Deckkraft: |cFFFFFFFF%s %%",
+    COLOR_STRENGTH = "Farbstärke: |cFFFFFFFF%s %%",
     COOLDOWNS     = "Cooldowns auf den Buttons",
     COOLDOWNS_TIP = "Zeigt die Cooldown-Uhr auf jedem Button (Naturschnelligkeit, Innerer Fokus, Handauflegung, Schild-Cooldown). Auch der globale Cooldown laeuft als Uhr mit, nach jedem Zauber siehst du also die kurze Wartezeit ablaufen, statt dass die Symbole dunkel und wieder hell werden. Wer ihn nicht sehen will, setzt FBCD_SHOW_MIN im Code auf 2.",
     AGGRO         = "Angegriffenen markieren",
@@ -622,6 +628,8 @@ FBLocale["esES"] = {
     BAR_BG          = "Fondo de la barra: |cFFFFFFFF%s %%",
     BAR_BG_OFF      = "nítido",
     BAR_BG_FULL     = "opaco",
+    OPACITY = "Opacidad: |cFFFFFFFF%s %%",
+    COLOR_STRENGTH = "Intensidad de color: |cFFFFFFFF%s %%",
     COOLDOWNS       = "Reutilización en botones",
     COOLDOWNS_TIP   = "Muestra el barrido de reutilización en cada botón (Rapidez de la naturaleza, Enfoque interno, Imposición de manos, reutilización del escudo). La reutilización global también se muestra como barrido, así ves correr la breve espera tras cada lanzamiento en lugar de que los iconos se oscurezcan y se aclaren. Para omitirla, pon FBCD_SHOW_MIN en 2 en el código.",
     AGGRO           = "Marcar al atacado",
@@ -772,6 +780,8 @@ FBLocale["frFR"] = {
     BAR_BG          = "Fond de la barre : |cFFFFFFFF%s %%",
     BAR_BG_OFF      = "clair",
     BAR_BG_FULL     = "opaque",
+    OPACITY = "Opacité: |cFFFFFFFF%s %%",
+    COLOR_STRENGTH = "Intensité des couleurs: |cFFFFFFFF%s %%",
     COOLDOWNS       = "Recharges sur les boutons",
     COOLDOWNS_TIP   = "Affiche le balayage du temps de recharge sur chaque bouton (Rapidité de la nature, Focalisation intérieure, Imposition des mains, recharge du bouclier). Le temps de recharge global est affiché lui aussi : après chaque incantation vous voyez la courte attente s'écouler au lieu de voir les icônes s'assombrir puis redevenir claires. Pour l'exclure, mettez FBCD_SHOW_MIN à 2 dans le code.",
     AGGRO           = "Marquer la cible attaquée",
@@ -922,6 +932,8 @@ FBLocale["itIT"] = {
     BAR_BG          = "Sfondo della barra: |cFFFFFFFF%s %%",
     BAR_BG_OFF      = "limpido",
     BAR_BG_FULL     = "opaco",
+    OPACITY = "Opacità: |cFFFFFFFF%s %%",
+    COLOR_STRENGTH = "Intensità colori: |cFFFFFFFF%s %%",
     COOLDOWNS       = "Recuperi sui pulsanti",
     COOLDOWNS_TIP   = "Mostra l'animazione del tempo di recupero su ogni pulsante (Rapidità della Natura, Concentrazione Interiore, Imposizione delle Mani, recupero dello scudo). Anche il tempo di recupero globale scorre come animazione: dopo ogni lancio vedi scorrere la breve attesa invece di icone che si scuriscono e si riaccendono. Per escluderlo, imposta FBCD_SHOW_MIN a 2 nel codice.",
     AGGRO           = "Segnala chi è attaccato",
@@ -1604,6 +1616,7 @@ function FBHealBox_StartUp()
     HealBoxAttachMode(HealBox.AttachMode);
     FBHealBox_ApplyButtonSpacing();
     FBHealBox_ApplyBarBGAll();
+    FBHealBox_ApplyOpacity();
     FBHealBox_ApplyBlizzParty();
     if (FBMinimapButton) then
         FBHealBox_PlaceMinimapButton(FBMinimapButton);
@@ -1653,6 +1666,8 @@ function FBHealBox_ApplyDefaults()
     if (HealBox.Locale == nil) then HealBox.Locale = FBDetectLocale(); end
     if (HealBox.BarBG < 0) then HealBox.BarBG = 0; end
     if (HealBox.BarBG > 100) then HealBox.BarBG = 100; end
+    HealBox.Opacity = math.max(20, math.min(100, HealBox.Opacity));
+    HealBox.ColorStrength = math.max(30, math.min(100, HealBox.ColorStrength));
     if (not FBPlateActionName[HealBox.PlateLeft or ""]) then HealBox.PlateLeft = "target"; end
     if (not FBPlateActionName[HealBox.PlateRight or ""]) then HealBox.PlateRight = "target"; end
     -- Anheftmodus und "Blizzard-Gruppenfenster aus" schliessen sich aus.
@@ -1678,6 +1693,8 @@ function FBHealBox_SyncOptions()
     if (FBTestModeCheck) then FBTestModeCheck:SetChecked(FBTestMode); end
     if (FBClassColorsCheck) then FBClassColorsCheck:SetChecked(HealBox.ClassColors == 1); end
     if (FBRangeFadeCheck) then FBRangeFadeCheck:SetChecked(HealBox.RangeFade == 1); end
+    if (FBOpacitySlider) then FBOpacitySlider:SetValue(HealBox.Opacity); FBUpdateLookSliderText(); end
+    if (FBColorSlider) then FBColorSlider:SetValue(HealBox.ColorStrength); FBUpdateLookSliderText(); end
     if (FBDebuffIconCheck) then FBDebuffIconCheck:SetChecked(HealBox.DebuffIcon == 1); end
     if (FBLOSIconCheck) then FBLOSIconCheck:SetChecked(HealBox.LOSIcon == 1); end
     if (FBBuffWatchPetsCheck) then FBBuffWatchPetsCheck:SetChecked(HealBox.BuffWatchPets == 1); end
@@ -4311,6 +4328,27 @@ function FBHealBox_CheckRangeAll()
     FBHealBox_SweepResult("FBHealBox_CheckRangeSweep", ok, err);
 end
 
+function FBHealBox_Opacity()
+    return ((HealBox and HealBox.Opacity) or 100) / 100;
+end
+
+-- Party and pet plates are children of FBHealBox1, raid cells of FBRaidFrame,
+-- so setting the two parents is enough.
+function FBHealBox_ApplyOpacity()
+    local a = FBHealBox_Opacity();
+    if (FBHealBox1) then
+        if (FBHealBox1.rangeFaded) then FBHealBox1:SetAlpha(a * FBRANGE_ALPHA); else FBHealBox1:SetAlpha(a); end
+    end
+    if (FBRaidFrame) then FBRaidFrame:SetAlpha(a); end
+end
+
+-- Blend a colour toward its own grey value.
+function FBHealBox_Mute(r, g, b)
+    local k = ((HealBox and HealBox.ColorStrength) or 100) / 100;
+    local grey = 0.3 * r + 0.59 * g + 0.11 * b;
+    return grey + (r - grey) * k, grey + (g - grey) * k, grey + (b - grey) * k;
+end
+
 function FBHealBox_CheckRangeSweep() 
     for p = 1, FBSlotCount do 
         local f = FBPartyFrame[p]; 
@@ -4321,7 +4359,10 @@ function FBHealBox_CheckRangeSweep()
             end 
             if (f.rangeFaded ~= faded) then 
                 f.rangeFaded = faded; 
-                if (faded) then f:SetAlpha(FBRANGE_ALPHA); else f:SetAlpha(1); end 
+                local a = 1;
+                if (faded) then a = FBRANGE_ALPHA; end
+                if (p == 1) then a = a * FBHealBox_Opacity(); end
+                f:SetAlpha(a);
             end 
         end 
     end 
@@ -4426,6 +4467,7 @@ function FBHealBox_ApplyLocale()
         FBPowerBarCheck.Text:SetText(FBT("POWERBAR"));
         FBPowerBarCheck.tooltipText = FBT("POWERBAR_TIP");
     end
+    FBUpdateLookSliderText();
     if (FBBarBGSlider) then
         getglobal(FBBarBGSlider:GetName() .. "Low"):SetText(FBT("BAR_BG_OFF"));
         getglobal(FBBarBGSlider:GetName() .. "High"):SetText(FBT("BAR_BG_FULL"));
@@ -4657,7 +4699,7 @@ function FBHealBoxCreateAddonOptionFrame()
     FBPanel = CreateFrame("FRAME", "HealBoxOptionsFrame", UIParent); 
     FBPanel.name = FBADDON_NAME; 
     FBPanel:SetWidth(460); 
-    FBPanel:SetHeight(600); 
+    FBPanel:SetHeight(660); 
     FBPanel:SetPoint("CENTER", UIParent, "CENTER", 0, 0); 
     FBPanel:SetFrameStrata("DIALOG"); 
     FBPanel:SetBackdrop({ 
@@ -5099,6 +5141,30 @@ function FBHealBoxCreateAddonOptionFrame()
     end 
     FBHealBox_UpdatePlateActionLabels(); 
     
+    -- [ Look ] --------------------------------------------------------------
+    local function lookSlider(name, x, key, low, apply)
+        local sl = CreateFrame("Slider", name, tabGeneral, "OptionsSliderTemplate");
+        sl:SetWidth(128);
+        sl:SetHeight(16);
+        sl:SetPoint("TOPLEFT", x, py - 88);
+        sl:SetMinMaxValues(low, 100);
+        sl:SetValueStep(5);
+        sl:SetValue(HealBox[key] or 100);
+        sl.Text = sl:CreateFontString(nil, "BACKGROUND", "GameFontNormal");
+        sl.Text:SetPoint("CENTER", 0, 15);
+        getglobal(name .. "Low"):SetText(low .. " %");
+        getglobal(name .. "High"):SetText("100 %");
+        sl:SetScript("OnValueChanged", function()
+            HealBox[key] = math.floor(sl:GetValue() + 0.5);
+            FBUpdateLookSliderText();
+            apply();
+        end);
+        return sl;
+    end
+    FBOpacitySlider = lookSlider("FBOpacitySlider", 75, "Opacity", 20, FBHealBox_ApplyOpacity);
+    FBColorSlider = lookSlider("FBColorSlider", 260, "ColorStrength", 30, FBHealBox_RefreshAllBars);
+    FBUpdateLookSliderText();
+
     FBPanel.AboutText = FBPanel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall"); 
     FBPanel.AboutText:SetPoint("BOTTOM", FBPanel, "BOTTOM", 0, 14); 
     FBPanel.AboutText:SetWidth(400); 
@@ -5273,6 +5339,15 @@ end
 function FBUpdateSmartMarginText()
     if (FBSmartMarginSlider and FBSmartMarginSlider.Text) then
         FBSmartMarginSlider.Text:SetText(format(FBT("SMART_MARGIN"), math.floor(FBSmartMarginSlider:GetValue() + 0.5)));
+    end
+end
+
+function FBUpdateLookSliderText()
+    if (FBOpacitySlider and FBOpacitySlider.Text) then
+        FBOpacitySlider.Text:SetText(format(FBT("OPACITY"), math.floor(FBOpacitySlider:GetValue() + 0.5)));
+    end
+    if (FBColorSlider and FBColorSlider.Text) then
+        FBColorSlider.Text:SetText(format(FBT("COLOR_STRENGTH"), math.floor(FBColorSlider:GetValue() + 0.5)));
     end
 end
 
@@ -8221,10 +8296,12 @@ end
 function FBHealBox_SetPowerColor(bar, cache, ptype)
     if (not bar) then return; end
     local t = ptype or 0;
-    if (cache) and (cache.powerType == t) then return; end
-    if (cache) then cache.powerType = t; end
+    local strength = HealBox.ColorStrength;
+    if (cache) and (cache.powerType == t) and (cache.powerStrength == strength) then return; end
+    if (cache) then cache.powerType = t; cache.powerStrength = strength; end
     local c = FBPOWER_COLORS[t] or FBMANA_BAR_COLOR;
-    bar:SetStatusBarColor(c[1], c[2], c[3], c[4]);
+    local r, g, b = FBHealBox_Mute(c[1], c[2], c[3]);
+    bar:SetStatusBarColor(r, g, b, c[4]);
 end
 
 -- Manabalken: nur wenn eingeschaltet, die Plakette sichtbar ist und die
@@ -8268,9 +8345,17 @@ end
 
 -- Balkenfarbe nur setzen, wenn sie sich aendert (Schluessel merken)
 function FBHealBox_SetBarColor(frame, key, r, g, b, a)
-    if (frame.colorKey == key) then return; end
+    local strength = HealBox.ColorStrength;
+    if (frame.colorKey == key) and (frame.colorStrength == strength) then return; end
     frame.colorKey = key;
+    frame.colorStrength = strength;
+    -- dispel colours stay at full strength so debuffs remain easy to tell apart
+    if (not FBDispelColors[key]) then r, g, b = FBHealBox_Mute(r, g, b); end
     frame.HealthBar:SetStatusBarColor(r, g, b, a);
+    local ir, ig, ib = FBHealBox_Mute(0.4, 1, 0.4);
+    frame.IncHealBar:SetStatusBarColor(ir, ig, ib, 0.5);
+    local sr, sg, sb = FBHealBox_Mute(0.6, 0.8, 1.0);
+    frame.ShieldBar:SetStatusBarColor(sr, sg, sb, 0.5);
 end
 
 -- Werte der drei Balken nur setzen, wenn sie sich geaendert haben
