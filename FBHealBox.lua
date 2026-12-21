@@ -4342,11 +4342,12 @@ function FBHealBox_ApplyOpacity()
     if (FBRaidFrame) then FBRaidFrame:SetAlpha(a); end
 end
 
--- Blend a colour toward its own grey value.
+-- Blend a colour toward its own grey value and darken it a little.
 function FBHealBox_Mute(r, g, b)
     local k = ((HealBox and HealBox.ColorStrength) or 100) / 100;
     local grey = 0.3 * r + 0.59 * g + 0.11 * b;
-    return grey + (r - grey) * k, grey + (g - grey) * k, grey + (b - grey) * k;
+    local v = 0.5 + 0.5 * k;    -- brightness: 100 % = unchanged
+    return (grey + (r - grey) * k) * v, (grey + (g - grey) * k) * v, (grey + (b - grey) * k) * v;
 end
 
 function FBHealBox_CheckRangeSweep() 
