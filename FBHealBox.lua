@@ -3076,6 +3076,9 @@ function FBHealBoxCreateButton(FBButtonName, FBParentFrame, xoffset, yoffset, te
     
     local button = CreateFrame("Button", FBButtonName, FBParentFrame); 
     button:SetPoint("LEFT", FBParentFrame, "RIGHT", xoffset, yoffset); 
+    -- party buttons are chained (each is a child of the one before it)
+    button.plate = FBParentFrame.plate or FBParentFrame;
+    FBParentFrame.nextButton = button;
     
     button.icon = button:CreateTexture(nil, "BACKGROUND"); 
     button.icon:SetAllPoints(); 
@@ -3119,6 +3122,8 @@ function FBHealBoxCreateButton(FBButtonName, FBParentFrame, xoffset, yoffset, te
     button.id = spellID; 
     
     button:SetScript("OnEnter", function() 
+        FBHoverButton = button;
+        FBHealBox_ButtonAlpha(button, 1);
         GameTooltip:SetOwner(button, "ANCHOR_RIGHT", -30, 5); 
         if (button.spellName == nil or button.id == nil) then  
             GameTooltip:SetText(FBT("TT_NO_SPELL")); 
@@ -3138,8 +3143,10 @@ function FBHealBoxCreateButton(FBButtonName, FBParentFrame, xoffset, yoffset, te
     end); 
     
     button:SetScript("OnLeave", function() 
+        FBHealBox_ClearHover(button);
         GameTooltip:Hide(); 
     end); 
+    button:SetScript("OnHide", function() FBHealBox_ClearHover(button); end);
     
     -- Beide Maustasten: Rechtsklick wird fuer Drag & Drop immer gebraucht,
     -- fuer den Rechtsklick-Zauber prueft OnClick die Option selbst
@@ -4340,6 +4347,18 @@ function FBHealBox_PlateAlpha(f)
     return FBHealBox_Opacity();
 end
 
+-- Set one spell button's alpha without affecting the buttons chained after it.
+function FBHealBox_ButtonAlpha(b, a)
+    b:SetAlpha(a);
+    if (b.nextButton) then b.nextButton:SetAlpha(FBHealBox_PlateAlpha(b.plate)); end
+end
+
+function FBHealBox_ClearHover(b)
+    if (FBHoverButton ~= b) then return; end
+    FBHoverButton = nil;
+    FBHealBox_ButtonAlpha(b, FBHealBox_PlateAlpha(b.plate));
+end
+
 function FBHealBox_ApplyOpacity()
     for p = 1, FBSlotCount do
         local f = FBPartyFrame[p];
@@ -4355,6 +4374,8 @@ function FBHealBox_ApplyOpacity()
     if (FBRaidGroups) then
         for _, f in pairs(FBRaidGroups) do f.header:SetAlpha(FBHealBox_Opacity()); end
     end
+    -- the button under the mouse stays solid
+    if (FBHoverButton) then FBHealBox_ButtonAlpha(FBHoverButton, 1); end
 end
 
 -- Blend a colour toward its own grey value and darken it a little.
