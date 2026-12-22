@@ -4350,6 +4350,11 @@ function FBHealBox_ApplyOpacity()
             for _, c in pairs(group) do c:SetAlpha(FBHealBox_PlateAlpha(c)); end
         end
     end
+    -- raid title bar and group numbers
+    if (FBRaidFrame) then FBRaidFrame.Title:SetAlpha(FBHealBox_Opacity()); end
+    if (FBRaidGroups) then
+        for _, f in pairs(FBRaidGroups) do f.header:SetAlpha(FBHealBox_Opacity()); end
+    end
 end
 
 -- Blend a colour toward its own grey value and darken it a little.

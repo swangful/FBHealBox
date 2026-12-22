@@ -798,6 +798,7 @@ function FBRaid_UpdateRoster()
     FBRaid_UpdateVisibility();
     FBRaid_SyncButtons();
     FBRaid_RefreshAll();
+    FBHealBox_ApplyOpacity();   -- title and headers may be new
     FBRaid_Tick(true);
     -- Andere Module (Mana-Ticker) sammeln ihre Zellen neu ein. Bis 1.4.6
     -- erfuhren sie davon nur ueber "UpdateNames"; baute das Raster nach einem
