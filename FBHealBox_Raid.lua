@@ -1235,7 +1235,7 @@ function FBRaid_TickSweep(slice, force)
             if (HealBox.RangeFade == 1) then faded = (not FBRaid_InRange(c)); end
             if (force or c.rangeFaded ~= faded) then
                 c.rangeFaded = faded;
-                if (faded) then c:SetAlpha(FBRANGE_ALPHA); else c:SetAlpha(1); end
+                c:SetAlpha(FBHealBox_PlateAlpha(c));
             end
             local blocked = false;
             if (HealBox.LOSIcon == 1) then blocked = FBRaid_LOSBlocked(c); end

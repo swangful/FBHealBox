@@ -4332,14 +4332,24 @@ function FBHealBox_Opacity()
     return ((HealBox and HealBox.Opacity) or 100) / 100;
 end
 
--- Party and pet plates are children of FBHealBox1, raid cells of FBRaidFrame,
--- so setting the two parents is enough.
+-- The 1.12 client does not reliably multiply a child frame's alpha with its
+-- parent's, so every plate and raid cell gets its own value. FBHealBox1 is the
+-- parent of the other plates and therefore has to be set first.
+function FBHealBox_PlateAlpha(f)
+    if (f.rangeFaded) then return FBHealBox_Opacity() * FBRANGE_ALPHA; end
+    return FBHealBox_Opacity();
+end
+
 function FBHealBox_ApplyOpacity()
-    local a = FBHealBox_Opacity();
-    if (FBHealBox1) then
-        if (FBHealBox1.rangeFaded) then FBHealBox1:SetAlpha(a * FBRANGE_ALPHA); else FBHealBox1:SetAlpha(a); end
+    for p = 1, FBSlotCount do
+        local f = FBPartyFrame[p];
+        if (f) then f:SetAlpha(FBHealBox_PlateAlpha(f)); end
     end
-    if (FBRaidFrame) then FBRaidFrame:SetAlpha(a); end
+    if (FBRaidCells) then
+        for _, group in pairs(FBRaidCells) do
+            for _, c in pairs(group) do c:SetAlpha(FBHealBox_PlateAlpha(c)); end
+        end
+    end
 end
 
 -- Blend a colour toward its own grey value and darken it a little.
@@ -4351,6 +4361,7 @@ function FBHealBox_Mute(r, g, b)
 end
 
 function FBHealBox_CheckRangeSweep() 
+    local changed = false;
     for p = 1, FBSlotCount do 
         local f = FBPartyFrame[p]; 
         if (f) then 
@@ -4360,13 +4371,12 @@ function FBHealBox_CheckRangeSweep()
             end 
             if (f.rangeFaded ~= faded) then 
                 f.rangeFaded = faded; 
-                local a = 1;
-                if (faded) then a = FBRANGE_ALPHA; end
-                if (p == 1) then a = a * FBHealBox_Opacity(); end
-                f:SetAlpha(a);
+                changed = true;
             end 
         end 
     end 
+    -- all of them: setting FBHealBox1 may also overwrite its children
+    if (changed) then FBHealBox_ApplyOpacity(); end
 end 
 
 -- Beschriftet die bereits gebaute Oberflaeche neu. Wird beim Bauen des
