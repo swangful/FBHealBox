@@ -12,11 +12,8 @@
     <Frame name="FBHealBoxEventFrame" parent="UIParent">
         <Scripts>
             <OnLoad>
-                FBHealBox_OnLoad();
+                FBHealBox_XMLLoad(self);
             </OnLoad>
-            <OnEvent>
-                FBHealBox_OnEvent(event, arg1);
-            </OnEvent>
         </Scripts>
     </Frame>
 </Ui>

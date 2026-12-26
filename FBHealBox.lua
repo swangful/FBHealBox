@@ -1,3 +1,4 @@
+setfenv(1, FBHealBoxEnv); -- see FBHealBox_Compat.lua
 -- ==========================================================================
 -- Heal Box Vanilla
 --
@@ -3047,7 +3048,8 @@ function FBHealBox_CastOn(button, castString)
 
     castString = FBHealBox_SmartRank(castString, castTarget);
 
-    if (FBHasSuperWoW) then
+    -- Forever casts on a unit directly, like SuperWoW on 1.12
+    if (FBHasSuperWoW or FBIsForever) then
         FBPredict_NoteCast(castString, UnitName(castTarget));
         FBPredictOwnCast = true;
         CastSpellByName(castString, castTarget);
@@ -3132,7 +3134,7 @@ function FBHealBoxCreateButton(FBButtonName, FBParentFrame, xoffset, yoffset, te
             -- Fest das eigene Zauberbuch: Mit SpellBookFrame.bookType zeigte
             -- ein Hexenmeister, der zuletzt den Begleiterreiter offen hatte,
             -- hier Begleiterzauber.
-            GameTooltip:SetSpell(this.id, BOOKTYPE_SPELL); 
+            FBTooltipSetSpell(GameTooltip, this.id); 
             local tname = FBUnitName(this.TargetUnit) or "?"; 
             GameTooltip:AddLine(FBADDON_NAME.." "..FBT("TT_TARGET")..": |cFF00FF00"..tname, 1, 1, 1); 
         end 

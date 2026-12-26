@@ -1,3 +1,4 @@
+setfenv(1, FBHealBoxEnv); -- see FBHealBox_Compat.lua
 -- ==========================================================================
 -- Heal Box Vanilla: Smart Damage (Modul, ab v1.4.3)
 --

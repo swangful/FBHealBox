@@ -1,3 +1,4 @@
+setfenv(1, FBHealBoxEnv); -- see FBHealBox_Compat.lua
 -- ==========================================================================
 -- Heal Box Vanilla: Raidmodus (Modul, ab v1.4.2)
 --
